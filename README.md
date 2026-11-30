@@ -28,6 +28,15 @@ The app saves everything in the browser's local storage on the device it runs on
 - Clearing the browser's history or site data on that device deletes the entries.
 - Use the same browser on the same device every day.
 
+### Back up and restore
+
+At the bottom of every tab there are two buttons:
+
+- **Back up data** saves all entries to a file named `tanzanite-planner-backup-<date>.json` in the device's downloads folder. Keep a copy somewhere safe, such as a shared drive. The app reminds you when the last backup is more than 7 days old.
+- **Restore from backup** loads a backup file. It shows what the file contains and asks you to confirm, because it replaces everything currently in the planner on that device.
+
+Use these buttons to recover lost data or to move the planner to a new device.
+
 ## Publishing with GitHub Pages
 
 1. In the repository on GitHub, open **Settings**, then **Pages**.

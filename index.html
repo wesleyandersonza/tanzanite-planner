@@ -252,6 +252,9 @@ legend { font-size: 13px; font-weight: 600; padding: 0 4px; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 14px; z-index: 60; max-width: calc(100% - 32px); }
 @media (max-width: 760px) { .toast { bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom, 0px)); } }
 .status { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 18px; }
+.backup { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 10px auto 0; padding-inline: 16px; text-align: center; }
+.backup label.btn { cursor: pointer; }
+.backup.due #bkLast { color: var(--warn-ink); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -362,6 +365,14 @@ legend { font-size: 13px; font-weight: 600; padding: 0 4px; }
     <div id="hBody"></div>
   </section>
   <div class="status" id="status"></div>
+  <div class="backup" id="backup" hidden>
+    <span class="small muted" id="bkLast"></span>
+    <div class="rowbtns">
+      <button class="btn" type="button" id="bkSave">Back up data</button>
+      <label class="btn" for="bkFile">Restore from backup</label>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
 </main>
 
 <div class="modal-back" id="modal" hidden>
@@ -1101,7 +1112,44 @@ legend { font-size: 13px; font-weight: 600; padding: 0 4px; }
     local = true;
     try { const saved = JSON.parse(localStorage.getItem("tz-planner") || "{}"); for (const c of COLS) data[c] = Array.isArray(saved[c]) ? saved[c] : []; } catch {}
     $("status").textContent = msg; renderAll();
+    $("backup").hidden = false; showLastBackup();
   }
+
+  /* ---------- Back up and restore (device storage only) ---------- */
+  function lastBackup() { try { return localStorage.getItem("tz-planner-backup") || ""; } catch { return ""; } }
+  function showLastBackup() {
+    const last = lastBackup();
+    const days = last ? Math.floor((parse(todayIso()) - parse(last)) / 864e5) : null;
+    $("bkLast").textContent = last ? `Last backup: ${fmt(last)}${days >= 7 ? `. It is ${days} days old, so make a new one.` : "."}` : "No backup yet. Back up the data regularly and keep the file somewhere safe.";
+    $("backup").classList.toggle("due", !last || days >= 7);
+  }
+  $("bkSave").addEventListener("click", () => {
+    const t = todayIso();
+    const payload = { app: "tanzanite-planner", version: 1, savedAt: new Date().toISOString(), data };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    const a = el("a", { href: url, download: `tanzanite-planner-backup-${t}.json` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    try { localStorage.setItem("tz-planner-backup", t); } catch {}
+    showLastBackup(); toast("Backup file saved to your downloads.");
+  });
+  $("bkFile").addEventListener("change", async e => {
+    const file = e.target.files[0]; e.target.value = "";
+    if (!file) return;
+    let incoming;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (parsed.app !== "tanzanite-planner" || !parsed.data) throw new Error();
+      incoming = Object.fromEntries(COLS.map(c => [c, Array.isArray(parsed.data[c]) ? parsed.data[c] : []]));
+    } catch { toast("That file is not a Tanzanite Planner backup. Choose a file named tanzanite-planner-backup."); return; }
+    const counts = `${plural(incoming.staff.length, "staff member")}, ${plural(incoming.clients.length, "client")}, ${plural(incoming.leave.length, "leave booking")}, ${plural(incoming.events.length, "event")} and ${plural(incoming.flex.length, "flexible hours entry").replace("entrys", "entries")}`;
+    openModal("Restore from backup", `
+      <p style="margin:0">The backup contains <span id="rCounts"></span>.</p>
+      <p class="sum" style="margin:0">Restoring replaces everything currently in the planner on this device. Back up the current data first if you might need it.</p>
+      <div class="factions"><button type="submit" class="btn btn-primary">Replace with backup</button><button type="button" class="btn" data-close>Cancel</button></div>`,
+      () => { $("rCounts").textContent = counts; },
+      async () => { for (const c of COLS) data[c] = incoming[c]; saveLocal(); renderAll(); toast("Backup restored."); return true; });
+  });
   (async () => {
     const claude = window.claude;
     if (!claude || !claude.use) { useLocal("Entries are saved in this browser on this device."); return; }
