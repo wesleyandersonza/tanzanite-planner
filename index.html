@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2066AF">
+<link rel="icon" type="image/png" href="assets/gem.png">
+<link rel="apple-touch-icon" href="assets/gem.png">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>Tanzanite Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: white brand band with tabs (tabs move to a bottom bar on phones); each tab is one view; calendar view is calendar + side column. */
+:root {
+  --brand: #2066AF; --brand-ink: #174F8A; --brand-soft: #E7EFF8; --on-brand: #FFFFFF;
+  --bg: #F4F7FB; --surface: #FFFFFF; --fg: #1C2533; --muted: #5B6778; --line: #D9E1EC;
+  --weekend: #EEF2F7; --holiday: #FFF4E0; --holiday-ink: #8A5A00; --select: rgba(32,102,175,.16);
+  --danger: #B42318; --ok: #157F3B; --warn-bg: #FFF4E0; --warn-ink: #8A5A00;
+  --t-annual: #2066AF; --t-sick: #C2410C; --t-family: #7C3AED; --t-parental: #DB2777; --t-study: #0F766E; --t-unpaid: #64748B;
+  --t-meeting: #0E7490; --t-function: #A16207; --cake: #DB2777; --chip-ink: #FFFFFF;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nav-h: 64px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --brand: #6FA6E4; --brand-ink: #A9CBF2; --brand-soft: #1B2B40; --on-brand: #0F1520;
+  --bg: #0F1520; --surface: #172030; --fg: #E6ECF4; --muted: #9AA7B8; --line: #2A3647;
+  --weekend: #131B28; --holiday: #2E2414; --holiday-ink: #F2C67A; --select: rgba(111,166,228,.22);
+  --danger: #F97066; --ok: #4ADE80; --warn-bg: #2E2414; --warn-ink: #F2C67A;
+  --t-annual: #6FA6E4; --t-sick: #F28B54; --t-family: #A98BF5; --t-parental: #F17DB5; --t-study: #3CC2B3; --t-unpaid: #94A3B8;
+  --t-meeting: #38BDF8; --t-function: #FACC15; --cake: #F472B6; --chip-ink: #0F1520;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --brand: #6FA6E4; --brand-ink: #A9CBF2; --brand-soft: #1B2B40; --on-brand: #0F1520;
+  --bg: #0F1520; --surface: #172030; --fg: #E6ECF4; --muted: #9AA7B8; --line: #2A3647;
+  --weekend: #131B28; --holiday: #2E2414; --holiday-ink: #F2C67A; --select: rgba(111,166,228,.22);
+  --danger: #F97066; --ok: #4ADE80; --warn-bg: #2E2414; --warn-ink: #F2C67A;
+  --t-annual: #6FA6E4; --t-sick: #F28B54; --t-family: #A98BF5; --t-parental: #F17DB5; --t-study: #3CC2B3; --t-unpaid: #94A3B8;
+  --t-meeting: #38BDF8; --t-function: #FACC15; --cake: #F472B6; --chip-ink: #0F1520;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+h1 { font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+h2 { font-size: 17px; font-weight: 700; }
+button { font: inherit; cursor: pointer; color: inherit; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 8px 12px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn:hover { border-color: var(--brand); color: var(--brand); }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); font-weight: 600; }
+.btn-primary:hover { background: var(--brand-ink); border-color: var(--brand-ink); color: var(--on-brand); }
+.btn-danger { color: var(--danger); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn svg { width: 16px; height: 16px; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.card { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.empty { color: var(--muted); font-size: 14px; margin: 0; }
+
+/* Welcome */
+.welcome { position: fixed; inset: 0; z-index: 50; background: radial-gradient(120% 90% at 50% 35%, #FFFFFF 0%, #EEF4FB 60%, #DCE8F5 100%); display: flex; align-items: center; justify-content: center; padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); color: #1C2533; }
+.w-inner { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; animation: zoomIn 1.8s cubic-bezier(.2,.7,.2,1) both; }
+.gem { position: relative; width: min(220px, 52vw); aspect-ratio: 259 / 216; -webkit-mask: var(--gem-mask) center / 100% 100% no-repeat; mask: var(--gem-mask) center / 100% 100% no-repeat; }
+.gem img { width: 100%; height: 100%; display: block; }
+.gem::after { content: ""; position: absolute; inset: -10% -60%; background: linear-gradient(115deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.95) 50%, rgba(255,255,255,0) 60%); transform: translateX(-70%); animation: shine 4.2s ease-in-out 1.1s infinite; }
+.word { width: min(420px, 84vw); height: auto; }
+.w-app { font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: .32em; text-transform: uppercase; color: #2066AF; margin-top: -6px; }
+.w-date { font-size: 14px; color: #5B6778; }
+.welcome .btn-primary { background: #2066AF; border-color: #2066AF; color: #FFFFFF; padding: 12px 28px; font-size: 16px; border-radius: 999px; }
+.welcome .btn-primary:hover { background: #174F8A; }
+@keyframes zoomIn { from { transform: scale(.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes shine { 0% { transform: translateX(-70%); } 32% { transform: translateX(70%); } 100% { transform: translateX(70%); } }
+@media (prefers-reduced-motion: reduce) { .w-inner { animation: none; } .gem::after { animation: none; opacity: 0; } }
+
+/* Header and tabs */
+.band { background: #FFFFFF; border-bottom: 3px solid #2066AF; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 15; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: #FFFFFF; }
+.band-inner, .view { max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.band-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; }
+.home { border: 0; background: none; padding: 0; display: block; }
+.home img { height: 42px; width: auto; display: block; }
+.tabs { display: flex; gap: 4px; }
+.tab { border: 0; background: none; color: #3A4556; padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 7px; }
+.tab svg { width: 18px; height: 18px; }
+.tab:hover { background: #EEF4FB; }
+.tab[aria-selected="true"] { background: #E7EFF8; color: #174F8A; }
+@media (max-width: 760px) {
+  .home img { height: 34px; }
+  .band-inner { justify-content: center; }
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--line); padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); justify-content: space-around; }
+  .tab { flex-direction: column; gap: 2px; font-size: 11px; padding: 6px 4px; flex: 1; color: var(--muted); }
+  .tab:hover { background: none; }
+  .tab[aria-selected="true"] { background: none; color: var(--brand); }
+  .tab svg { width: 22px; height: 22px; }
+  main { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+  body.has-sel main { padding-bottom: calc(var(--nav-h) + 150px + env(safe-area-inset-bottom, 0px)); }
+}
+.view { padding-block: 22px 40px; }
+.view-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.view-head .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Calendar view */
+.cal-view { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+@media (max-width: 960px) { .cal-view { grid-template-columns: minmax(0, 1fr); } }
+.cal { padding: 16px; min-width: 0; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.hint { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.dow { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 6px 4px; font-weight: 600; }
+.cday { min-height: 98px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; background: var(--surface); cursor: pointer; display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow: hidden; }
+.cday.out { opacity: .42; }
+.cday.wkend { background: var(--weekend); }
+.cday.hol { background: var(--holiday); }
+.cday.sel { background: var(--select); border-color: var(--brand); }
+.ctop { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+.num { font-family: var(--font-display); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.cday.today .num { background: var(--brand); color: var(--on-brand); border-radius: 999px; padding: 0 7px; }
+.bday { display: inline-flex; align-items: center; gap: 2px; color: var(--cake); font-size: 11px; font-weight: 700; min-width: 0; white-space: nowrap; overflow: hidden; }
+.bday svg { width: 14px; height: 14px; flex: none; }
+.hname { font-size: 10.5px; line-height: 1.2; color: var(--holiday-ink); font-weight: 600; }
+.chip { font-size: 11px; line-height: 1.3; border-radius: 4px; padding: 1px 5px; color: var(--chip-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--c); }
+.chip.ev { background: transparent; color: var(--c); border: 1px solid var(--c); font-weight: 600; }
+.more { font-size: 10.5px; color: var(--muted); }
+@media (max-width: 560px) {
+  .cal { padding: 10px; }
+  .grid { gap: 3px; }
+  .cday { min-height: 62px; padding: 3px; gap: 2px; }
+  .chip { font-size: 0; height: 5px; padding: 0; border-width: 2px; }
+  .hname { font-size: 0; height: 5px; border-radius: 3px; background: var(--holiday-ink); opacity: .55; }
+  .ctop { flex-direction: column; align-items: flex-start; gap: 0; }
+  .bday { font-size: 9px; }
+  .bday svg { width: 12px; height: 12px; }
+  .num { font-size: 13px; }
+}
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; }
+.legend i.o { background: transparent; border: 2px solid var(--c); }
+.legend svg { width: 14px; height: 14px; color: var(--cake); }
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.range { font-family: var(--font-display); font-size: 19px; font-weight: 700; }
+.acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.acts .btn { padding: 9px 6px; font-size: 13px; flex-direction: column; gap: 3px; }
+@media (max-width: 960px) { .cal-side { display: contents; } #remCard { order: -1; } }
+@media (max-width: 760px) {
+  .selbar { position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); z-index: 25; border-radius: 14px 14px 0 0; border-bottom: 0; box-shadow: 0 -6px 18px rgba(15,21,32,.14); padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); gap: 8px; }
+  .selbar .range { font-size: 16px; }
+}
+.selhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.x { border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; padding: 2px 6px; }
+
+/* Lists and items */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.item { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; }
+.item .bar { align-self: stretch; border-radius: 2px; background: var(--c); }
+.item .t { font-weight: 600; font-size: 14px; }
+.item .d { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.link { background: none; border: 0; color: var(--danger); font-size: 12.5px; padding: 4px; white-space: nowrap; }
+.link.ok { color: var(--brand); }
+.rem { background: var(--warn-bg); border-radius: 8px; padding: 10px 12px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; align-items: center; }
+.rem .t { font-weight: 600; font-size: 14px; color: var(--fg); }
+.rem .d { font-size: 12.5px; color: var(--warn-ink); }
+.rems { display: flex; flex-direction: column; gap: 8px; }
+
+/* Register cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; align-items: start; }
+.rcard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.rcard > button.rhead { width: 100%; border: 0; background: none; text-align: left; padding: 14px 16px; display: grid; grid-template-columns: 42px minmax(0,1fr) 16px; gap: 12px; align-items: center; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 15px; }
+.rname { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.rsub { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.chev { width: 16px; height: 16px; color: var(--muted); transition: transform .15s; }
+.rcard.open .chev { transform: rotate(180deg); }
+.rbody { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.dl { display: grid; grid-template-columns: 120px minmax(0,1fr); gap: 6px 12px; margin: 0; font-size: 14px; }
+.dl dt { color: var(--muted); }
+.dl dd { margin: 0; overflow-wrap: anywhere; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); font-weight: 500; }
+.tag.tax { background: var(--warn-bg); color: var(--warn-ink); }
+.rowbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.search { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; width: min(100%, 260px); }
+
+/* History */
+.hctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.seg { display: inline-flex; background: var(--weekend); padding: 3px; border-radius: 8px; gap: 2px; }
+.seg button { border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.plabel { font-family: var(--font-display); font-weight: 700; font-size: 18px; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 700px) { .tiles { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.tile { padding: 14px; }
+.tile .v { font-family: var(--font-display); font-weight: 800; font-size: 26px; font-variant-numeric: tabular-nums; }
+.tile .l { font-size: 12.5px; color: var(--muted); }
+.strip { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 4px; }
+.hday { border-radius: 6px; padding: 4px 5px; min-height: 46px; font-size: 11px; background: var(--hb, var(--surface)); border: 1px solid var(--line); color: var(--fg); display: flex; flex-direction: column; gap: 1px; min-width: 0; overflow: hidden; }
+.hday b { font-family: var(--font-display); font-size: 13px; font-variant-numeric: tabular-nums; }
+.hday.work { --hb: var(--brand-soft); }
+.hday.off { --hb: var(--weekend); color: var(--muted); }
+.hday.hol { --hb: var(--holiday); color: var(--holiday-ink); }
+.hday.leave { --hb: var(--c); color: var(--chip-ink); border-color: var(--c); }
+.hday.future { border-style: dashed; }
+.hday.pad { visibility: hidden; }
+.hday .fx { font-weight: 700; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+td.n, th.n { text-align: right; }
+.hgrid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .hgrid { grid-template-columns: minmax(0,1fr); } }
+
+/* Forms and modal */
+.modal-back { position: fixed; inset: 0; z-index: 40; background: rgba(15,21,32,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal { background: var(--surface); border-radius: 12px; width: min(560px, 100%); max-height: calc(100% - 16px); overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.mhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px 0; position: sticky; top: 0; background: var(--surface); }
+form.f { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 760px) {
+  .modal-back { align-items: flex-end; padding: 0; }
+  .modal { border-radius: 14px 14px 0 0; max-height: 92%; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  form.f, .mhead { padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+}
+label.fl { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.f input:not([type=checkbox]):not([type=radio]), .f select, .f textarea, .hctl select { font: inherit; font-weight: 400; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
+.hctl select { width: auto; max-width: 100%; }
+.f textarea { min-height: 64px; resize: vertical; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+@media (max-width: 420px) { .two { grid-template-columns: minmax(0,1fr); } }
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0; min-width: 0; }
+legend { font-size: 13px; font-weight: 600; padding: 0 4px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
+.ck { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ck input { width: 18px; height: 18px; accent-color: var(--brand); }
+.sum { background: var(--brand-soft); color: var(--brand-ink); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-weight: 500; }
+.factions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+.factions .btn { flex: 1 1 auto; }
+.taxbox { display: flex; flex-direction: column; gap: 10px; }
+.sub { padding-left: 26px; display: flex; flex-direction: column; gap: 10px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 14px; z-index: 60; max-width: calc(100% - 32px); }
+@media (max-width: 760px) { .toast { bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom, 0px)); } }
+.status { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="welcome" id="welcome">
+  <div class="w-inner">
+    <div class="gem" style="--gem-mask: url('assets/gem.png')"><img src="assets/gem.png" alt=""></div>
+    <img class="word" src="assets/word.png" alt="Tanzanite Accounting &amp; Payroll Services">
+    <div class="w-app">Planner</div>
+    <button class="btn btn-primary" id="enter">Open the planner</button>
+    <div class="w-date" id="wDate"></div>
+  </div>
+</div>
+
+<header class="band">
+  <div class="band-inner">
+    <button class="home" id="home" aria-label="Show welcome screen"><img src="assets/logo.png" alt="Tanzanite Accounting &amp; Payroll Services"></button>
+    <nav class="tabs" role="tablist" aria-label="Planner sections">
+      <button class="tab" role="tab" data-tab="calendar" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><span>Calendar</span></button>
+      <button class="tab" role="tab" data-tab="staff" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.3 0 4 1.4 4.5 4"/></svg><span>Staff</span></button>
+      <button class="tab" role="tab" data-tab="clients" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12.5h18"/></svg><span>Clients</span></button>
+      <button class="tab" role="tab" data-tab="history" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4.5h4.5M12 7.5V12l3 2"/></svg><span>History</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- CALENDAR -->
+  <section class="view cal-view" id="tab-calendar">
+    <div class="panel cal">
+      <div class="cal-head">
+        <h1 id="monthTitle">Month</h1>
+        <div class="nav">
+          <button class="btn" id="prev" aria-label="Previous month">&#8249;</button>
+          <button class="btn" id="todayBtn">Today</button>
+          <button class="btn" id="next" aria-label="Next month">&#8250;</button>
+        </div>
+      </div>
+      <p class="hint">Click a date, or press and drag across dates, then choose what to add. On a phone, tap the first day and then the last day.</p>
+      <div class="grid" id="grid" role="grid"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="side cal-side">
+      <section class="panel card" id="remCard">
+        <div class="eyebrow">SARS reminders</div>
+        <div class="rems" id="rems"></div>
+      </section>
+      <section class="panel card selbar" id="selCard" hidden>
+        <div class="selhead">
+          <div><div class="eyebrow">Selected</div><div class="range" id="selRange"></div><div class="small muted" id="selDays"></div></div>
+          <button class="x" id="clearSel" aria-label="Clear selection">&times;</button>
+        </div>
+        <div class="acts">
+          <button class="btn btn-primary" id="actLeave">Book leave</button>
+          <button class="btn" id="actEvent">Add event</button>
+          <button class="btn" id="actFlex">Log flexible hours</button>
+        </div>
+      </section>
+      <section class="panel card" id="dayCard">
+        <div class="eyebrow" id="dayTitle">This month</div>
+        <ul class="list" id="dayList"></ul>
+        <div class="rowbtns">
+          <button class="btn" id="addEventBtn">Add event</button>
+          <button class="btn" id="flexBtn">Log flexible hours</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- STAFF -->
+  <section class="view" id="tab-staff" hidden>
+    <div class="view-head">
+      <h1>Staff register</h1>
+      <div class="row"><input class="search" id="staffSearch" type="search" placeholder="Search staff" aria-label="Search staff"><button class="btn btn-primary" id="addStaff">Add staff member</button></div>
+    </div>
+    <div class="cards" id="staffCards"></div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="view" id="tab-clients" hidden>
+    <div class="view-head">
+      <h1>Client register</h1>
+      <div class="row"><input class="search" id="clientSearch" type="search" placeholder="Search clients" aria-label="Search clients"><button class="btn btn-primary" id="addClient">Add client</button></div>
+    </div>
+    <section class="panel card" id="clientRem" style="margin-bottom:16px">
+      <div class="eyebrow">Due in the next 7 days</div>
+      <div class="rems" id="rems2"></div>
+    </section>
+    <div class="cards" id="clientCards"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="view" id="tab-history" hidden>
+    <div class="view-head"><h1>Attendance history</h1></div>
+    <div class="hctl">
+      <select id="hStaff" aria-label="Staff member"></select>
+      <div class="seg" id="hPeriod">
+        <button data-p="week" aria-pressed="false">Week</button>
+        <button data-p="month" aria-pressed="true">Month</button>
+        <button data-p="year" aria-pressed="false">Year</button>
+      </div>
+      <div class="nav">
+        <button class="btn" id="hPrev" aria-label="Previous period">&#8249;</button>
+        <button class="btn" id="hNow">Now</button>
+        <button class="btn" id="hNext" aria-label="Next period">&#8250;</button>
+      </div>
+      <div class="plabel" id="hLabel"></div>
+    </div>
+    <div id="hBody"></div>
+  </section>
+  <div class="status" id="status"></div>
+</main>
+
+<div class="modal-back" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="mhead"><h2 id="mTitle"></h2><button class="x" id="mClose" aria-label="Close">&times;</button></div>
+    <form class="f" id="mForm" novalidate></form>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+  /* ---------- Constants ---------- */
+  const LEAVE = [
+    { id: "annual", name: "Annual", c: "--t-annual" },
+    { id: "sick", name: "Sick", c: "--t-sick" },
+    { id: "family", name: "Family responsibility", c: "--t-family" },
+    { id: "parental", name: "Maternity / parental", c: "--t-parental" },
+    { id: "study", name: "Study", c: "--t-study" },
+    { id: "unpaid", name: "Unpaid", c: "--t-unpaid" },
+  ];
+  const leaveById = Object.fromEntries(LEAVE.map(t => [t.id, t]));
+  const ANNUAL_ENTITLEMENT = 15;
+  const SERVICES = ["Bookkeeping", "Annual financial statements", "Payroll", "Income tax returns", "VAT returns", "Company secretarial", "Advisory"];
+  const VAT_CATS = {
+    A: { name: "Category A: every two months (periods end Jan, Mar, May, Jul, Sep, Nov)", months: [1,3,5,7,9,11] },
+    B: { name: "Category B: every two months (periods end Feb, Apr, Jun, Aug, Oct, Dec)", months: [2,4,6,8,10,12] },
+    C: { name: "Category C: monthly", months: [1,2,3,4,5,6,7,8,9,10,11,12] },
+    D: { name: "Category D: every six months (periods end Feb and Aug)", months: [2,8] },
+    E: { name: "Category E: once a year (at financial year-end)", months: null },
+    F: { name: "Category F: every four months (periods end Feb, Jun, Oct)", months: [2,6,10] },
+  };
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const CAKE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13.5h13v-5l-13 2.2z" fill="currentColor" opacity=".35"/><path d="M1.5 10.7l13-2.2V6.6L1.5 9z" fill="currentColor"/><path d="M1.5 13.5h13v1.3h-13z" fill="currentColor"/><circle cx="12" cy="4.4" r="1.5" fill="currentColor"/><path d="M12 2.9c.3-.9.9-1.4 1.6-1.6" stroke="currentColor" stroke-width=".9" fill="none"/></svg>';
+
+  /* ---------- Small helpers ---------- */
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+  const lastDay = (y, m) => new Date(y, m, 0).getDate(); // m is 1-12
+  const ymd = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+  const fmt = s => { const d = parse(s); return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`; };
+  const fmtDay = s => { const d = parse(s); return `${DOW[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`; };
+  const fmtRange = (a, b) => a === b ? fmt(a) : `${fmt(a)} to ${fmt(b)}`;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const hrs = n => `${+n % 1 ? (+n).toFixed(1) : +n} h`;
+  const todayIso = () => iso(new Date());
+  function el(tag, props, ...kids) {
+    const e = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k === "html") e.innerHTML = v; // only for trusted static markup
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else if (k === "style") for (const [p, val] of Object.entries(v)) e.style.setProperty(p, val);
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid);
+    return e;
+  }
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2800); }
+  function confirmBtn(label, onConfirm, cls = "link") {
+    const b = el("button", { class: cls, type: "button", text: label });
+    b.addEventListener("click", () => {
+      if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to confirm"; setTimeout(() => { b.dataset.armed = ""; b.textContent = label; }, 4000); return; }
+      onConfirm();
+    });
+    return b;
+  }
+
+  /* ---------- South African public holidays ---------- */
+  const holCache = {};
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+      h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+      month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    return ymd(y, month, day);
+  }
+  function holidays(y) {
+    if (holCache[y]) return holCache[y];
+    const h = {
+      [ymd(y,1,1)]: "New Year's Day", [ymd(y,3,21)]: "Human Rights Day", [ymd(y,4,27)]: "Freedom Day", [ymd(y,5,1)]: "Workers' Day",
+      [ymd(y,6,16)]: "Youth Day", [ymd(y,8,9)]: "National Women's Day", [ymd(y,9,24)]: "Heritage Day", [ymd(y,12,16)]: "Day of Reconciliation",
+      [ymd(y,12,25)]: "Christmas Day", [ymd(y,12,26)]: "Day of Goodwill",
+    };
+    const e = easter(y); h[addDays(e, -2)] = "Good Friday"; h[addDays(e, 1)] = "Family Day";
+    // Public Holidays Act: a holiday on a Sunday moves to the Monday after
+    for (const [d, n] of Object.entries({ ...h })) if (parse(d).getDay() === 0) { const mon = addDays(d, 1); if (!h[mon]) h[mon] = `${n} (observed)`; }
+    return holCache[y] = h;
+  }
+  const holidayName = s => holidays(+s.slice(0, 4))[s];
+  const isWorkday = s => { const w = parse(s).getDay(); return w !== 0 && w !== 6 && !holidayName(s); };
+  function eachDay(a, b, fn) { for (let s = a; s <= b; s = addDays(s, 1)) fn(s); }
+  function workdays(a, b) { let n = 0; eachDay(a, b, s => { if (isWorkday(s)) n++; }); return n; }
+  const businessOnOrBefore = s => { while (!isWorkday(s)) s = addDays(s, -1); return s; };
+
+  /* ---------- SARS deadlines ----------
+     VAT201: eFiling, last business day of the month after the period ends; manual, the 25th of that month (earlier if not a business day).
+     Provisional tax (IRP6): 1st payment at the end of the 6th month of the year of assessment, 2nd at year-end, voluntary 3rd
+     7 months after a February year-end, otherwise 6 months after year-end. A due date on a weekend or public holiday moves to the last business day before it. */
+  function deadlines(c, from, to) {
+    const out = [];
+    const y0 = +from.slice(0, 4) - 1, y1 = +to.slice(0, 4) + 1;
+    const ye = +c.yearEnd || 2;
+    if (c.vat) {
+      const cat = VAT_CATS[c.vatCat || "C"];
+      const months = cat.months || [ye];
+      for (let y = y0; y <= y1; y++) for (const m of months) {
+        let ny = y, nm = m + 1; if (nm > 12) { nm = 1; ny++; }
+        const raw = c.vatFiling === "manual" ? ymd(ny, nm, 25) : ymd(ny, nm, lastDay(ny, nm));
+        const due = businessOnOrBefore(raw);
+        if (due >= from && due <= to) out.push({ kind: "vat", label: "VAT201 return and payment", detail: `Period ending ${MONTHS[m - 1]} ${y}`, due });
+      }
+    }
+    if (c.prov) {
+      for (let y = y0; y <= y1; y++) { // y = calendar year in which the year of assessment ends
+        let m1 = ye + 6, y1p = y - 1; if (m1 > 12) { m1 -= 12; y1p = y; }
+        const p1 = businessOnOrBefore(ymd(y1p, m1, lastDay(y1p, m1)));
+        const p2 = businessOnOrBefore(ymd(y, ye, lastDay(y, ye)));
+        let m3 = ye + (ye === 2 ? 7 : 6), y3 = y; if (m3 > 12) { m3 -= 12; y3++; }
+        const p3 = businessOnOrBefore(ymd(y3, m3, lastDay(y3, m3)));
+        const yoa = `year ending ${MONTHS[ye - 1]} ${y}`;
+        for (const [due, kind, label] of [[p1, "prov1", "First provisional tax payment (IRP6)"], [p2, "prov2", "Second provisional tax payment (IRP6)"], [p3, "prov3", "Voluntary third provisional payment"]])
+          if (due >= from && due <= to) out.push({ kind, label, detail: yoa, due });
+      }
+    }
+    return out.sort((a, b) => a.due.localeCompare(b.due));
+  }
+
+  /* ---------- Data store ---------- */
+  const COLS = ["staff", "clients", "leave", "events", "flex", "done"];
+  const data = Object.fromEntries(COLS.map(c => [c, []]));
+  let db = null, local = false;
+  const byId = (col, id) => data[col].find(r => r.id === id);
+  function saveLocal() { try { localStorage.setItem("tz-planner", JSON.stringify(data)); } catch {} }
+  async function put(col, rec, id) {
+    if (local) {
+      if (id) { const i = data[col].findIndex(r => r.id === id); data[col][i] = { ...rec, id }; }
+      else data[col].push({ ...rec, id: Math.random().toString(36).slice(2, 12) });
+      saveLocal(); renderAll(); return;
+    }
+    if (id) await db.collection(col).doc(id).set(rec); else await db.collection(col).add(rec);
+  }
+  async function del(col, id) {
+    if (local) { data[col] = data[col].filter(r => r.id !== id); saveLocal(); renderAll(); return; }
+    await db.collection(col).doc(id).delete();
+  }
+  async function guarded(fn, okMsg) {
+    try { await fn(); if (okMsg) toast(okMsg); return true; }
+    catch (e) { toast(e && e.code === "quota_exceeded" ? "The planner's storage is full. Remove old entries and try again." : "That could not be saved. Check the connection and try again."); return false; }
+  }
+  const staffName = id => { const s = byId("staff", id); return s ? `${s.first} ${s.last}`.trim() : "Former staff member"; };
+  const initials = s => `${(s.first || "")[0] || ""}${(s.last || "")[0] || ""}`.toUpperCase();
+  const staffInit = id => { const s = byId("staff", id); return s ? initials(s) : "?"; };
+  const sortedStaff = () => data.staff.slice().sort((a, b) => (a.first + a.last).localeCompare(b.first + b.last));
+
+  /* ---------- Tabs and welcome ---------- */
+  let tab = "calendar";
+  function setTab(t) {
+    tab = t;
+    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+    for (const n of ["calendar", "staff", "clients", "history"]) $("tab-" + n).hidden = n !== t;
+    document.body.classList.toggle("has-sel", t === "calendar" && !!sel);
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+  function showWelcome() {
+    const w = $("welcome"); w.hidden = false;
+    const inner = w.querySelector(".w-inner"); inner.style.animation = "none"; void inner.offsetWidth; inner.style.animation = "";
+    const d = new Date(); $("wDate").textContent = d.toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    $("enter").focus();
+  }
+  $("enter").addEventListener("click", () => { $("welcome").hidden = true; });
+  $("home").addEventListener("click", showWelcome);
+  showWelcome();
+
+  /* ---------- Calendar ---------- */
+  let view = new Date(); view.setDate(1);
+  let sel = null, drag = null;
+
+  function legend() {
+    const L = $("legend");
+    for (const t of LEAVE) L.append(el("span", { style: { "--c": `var(${t.c})` } }, el("i"), `${t.name} leave`));
+    L.append(el("span", { style: { "--c": "var(--t-meeting)" } }, el("i", { class: "o" }), "Client meeting"));
+    L.append(el("span", { style: { "--c": "var(--t-function)" } }, el("i", { class: "o" }), "Staff function"));
+    L.append(el("span", { style: { "--c": "var(--holiday-ink)" } }, el("i"), "Public holiday"));
+    L.append(el("span", { html: CAKE }, "Birthday"));
+  }
+  legend();
+
+  function birthdaysOn(s) {
+    const md = s.slice(5), leap = (y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0)(+s.slice(0, 4));
+    return data.staff.filter(p => p.birthday && (p.birthday.slice(5) === md || (!leap && md === "02-28" && p.birthday.slice(5) === "02-29")));
+  }
+  const leaveOn = s => data.leave.filter(r => s >= r.start && s <= r.end);
+  const eventsOn = s => data.events.filter(e => e.date === s).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  const eventColor = e => e.kind === "client" ? "--t-meeting" : "--t-function";
+  const eventTitle = e => e.kind === "client" ? `Meeting: ${e.clientName || "Client"}` : (e.title || "Staff function");
+
+  function renderCalendar() {
+    $("monthTitle").textContent = `${MONTHS[view.getMonth()]} ${view.getFullYear()}`;
+    const g = $("grid"); g.textContent = "";
+    for (const d of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) g.append(el("div", { class: "dow", text: d }));
+    const start = new Date(view); start.setDate(1 - ((view.getDay() + 6) % 7));
+    const t = todayIso();
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      if (i === 35 && d.getMonth() !== view.getMonth()) break;
+      const s = iso(d), w = d.getDay(), hol = holidayName(s);
+      const cls = ["cday"];
+      if (d.getMonth() !== view.getMonth()) cls.push("out");
+      if (w === 0 || w === 6) cls.push("wkend");
+      if (hol) cls.push("hol");
+      if (s === t) cls.push("today");
+      if (sel && s >= sel.a && s <= sel.b) cls.push("sel");
+      const cell = el("div", { class: cls.join(" "), "data-date": s, tabindex: 0, role: "gridcell" });
+      const top = el("div", { class: "ctop" }, el("span", { class: "num", text: d.getDate() }));
+      const bd = birthdaysOn(s);
+      if (bd.length) { const b = el("span", { class: "bday", html: CAKE, title: "Birthday: " + bd.map(p => p.first + " " + p.last).join(", ") }); b.append(bd.map(initials).join(" ")); top.append(b); }
+      cell.append(top);
+      if (hol) cell.append(el("span", { class: "hname", text: hol }));
+      const items = [
+        ...eventsOn(s).map(e => el("span", { class: "chip ev", style: { "--c": `var(${eventColor(e)})` }, text: `${e.time ? e.time + " " : ""}${e.kind === "client" ? e.clientName || "Client" : e.title || "Function"}`, title: eventTitle(e) })),
+        ...leaveOn(s).map(r => { const lt = leaveById[r.type] || LEAVE[5]; return el("span", { class: "chip", style: { "--c": `var(${lt.c})` }, text: `${staffInit(r.staffId)} ${lt.name}`, title: `${staffName(r.staffId)}: ${lt.name} leave` }); }),
+      ];
+      items.slice(0, 3).forEach(x => cell.append(x));
+      if (items.length > 3) cell.append(el("span", { class: "more", text: `+${items.length - 3} more` }));
+      cell.setAttribute("aria-label", [fmt(s), hol, bd.length ? "birthday" : "", items.length ? plural(items.length, "entry") : ""].filter(Boolean).join(", "));
+      g.append(cell);
+    }
+    renderSelection();
+    renderDayList();
+  }
+
+  const grid = $("grid");
+  const cellAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest(".cday") : null; };
+  function paintSel(a, b) { const lo = a < b ? a : b, hi = a < b ? b : a; grid.querySelectorAll(".cday").forEach(c => c.classList.toggle("sel", c.dataset.date >= lo && c.dataset.date <= hi)); }
+  function setSel(a, b) { sel = a <= b ? { a, b } : { a: b, b: a }; renderCalendar(); document.body.classList.add("has-sel"); }
+  grid.addEventListener("pointerdown", e => {
+    const c = e.target.closest(".cday"); if (!c || e.pointerType === "touch") return;
+    e.preventDefault(); drag = { a: c.dataset.date, b: c.dataset.date }; grid.setPointerCapture(e.pointerId); paintSel(drag.a, drag.b);
+  });
+  grid.addEventListener("pointermove", e => { if (!drag) return; const c = cellAt(e.clientX, e.clientY); if (c && c.dataset.date !== drag.b) { drag.b = c.dataset.date; paintSel(drag.a, drag.b); } });
+  const endDrag = () => { if (!drag) return; const d = drag; drag = null; setSel(d.a, d.b); };
+  grid.addEventListener("pointerup", e => {
+    if (e.pointerType === "touch") {
+      const c = e.target.closest(".cday"); if (!c) return;
+      const s = c.dataset.date;
+      if (sel && sel.a === sel.b && s !== sel.a) setSel(sel.a, s); else setSel(s, s);
+      return;
+    }
+    endDrag();
+  });
+  grid.addEventListener("pointercancel", () => { drag = null; renderCalendar(); });
+  grid.addEventListener("keydown", e => {
+    const c = e.target.closest(".cday"); if (!c || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault(); const s = c.dataset.date;
+    if (e.shiftKey && sel) setSel(sel.a, s); else setSel(s, s);
+    const again = grid.querySelector(`[data-date="${s}"]`); if (again) again.focus();
+  });
+  function clearSel() { sel = null; document.body.classList.remove("has-sel"); renderCalendar(); }
+  $("clearSel").addEventListener("click", clearSel);
+  $("prev").addEventListener("click", () => { view.setMonth(view.getMonth() - 1); renderCalendar(); });
+  $("next").addEventListener("click", () => { view.setMonth(view.getMonth() + 1); renderCalendar(); });
+  $("todayBtn").addEventListener("click", () => { view = new Date(); view.setDate(1); renderCalendar(); });
+
+  function renderSelection() {
+    $("selCard").hidden = !sel;
+    if (!sel) return;
+    $("selRange").textContent = sel.a === sel.b ? fmtDay(sel.a) + " " + sel.a.slice(0, 4) : fmtRange(sel.a, sel.b);
+    const n = workdays(sel.a, sel.b);
+    $("selDays").textContent = plural(n, "working day");
+  }
+  $("actLeave").addEventListener("click", () => openLeave(sel.a, sel.b));
+  $("actEvent").addEventListener("click", () => openEvent(sel.a));
+  $("actFlex").addEventListener("click", () => openFlex(sel.a, sel.b !== sel.a ? sel.b : ""));
+  $("addEventBtn").addEventListener("click", () => openEvent(sel ? sel.a : todayIso()));
+  $("flexBtn").addEventListener("click", () => openFlex(sel ? sel.a : todayIso(), ""));
+
+  function itemRow(color, title, detail, actions) {
+    return el("li", { class: "item", style: { "--c": `var(${color})` } }, el("span", { class: "bar" }), el("div", null, el("div", { class: "t", text: title }), el("div", { class: "d", text: detail })), actions || el("span"));
+  }
+  function renderDayList() {
+    let a, b;
+    if (sel) { a = sel.a; b = sel.b; $("dayTitle").textContent = a === b ? `On ${fmtDay(a)}` : `${fmtDay(a)} to ${fmtDay(b)}`; }
+    else { a = iso(view); b = ymd(view.getFullYear(), view.getMonth() + 1, lastDay(view.getFullYear(), view.getMonth() + 1)); $("dayTitle").textContent = `In ${MONTHS[view.getMonth()]}`; }
+    const L = $("dayList"); L.textContent = "";
+    const rows = [];
+    eachDay(a, b, s => {
+      for (const p of birthdaysOn(s)) rows.push({ k: s + "0", n: itemRow("--cake", `Birthday: ${p.first} ${p.last}`, fmtDay(s)) });
+      const h = holidayName(s); if (h) rows.push({ k: s + "1", n: itemRow("--holiday-ink", h, `${fmtDay(s)} · public holiday`) });
+      for (const e of eventsOn(s)) {
+        const who = (e.attendees || []).map(staffName).join(", ");
+        const det = [fmtDay(s), e.time ? e.time + (e.endTime ? "–" + e.endTime : "") : "", e.location, e.kind === "client" && e.clientContact ? "Contact: " + e.clientContact : "", who ? "With: " + who : "", e.notes].filter(Boolean).join(" · ");
+        rows.push({ k: s + "2" + (e.time || ""), n: itemRow(eventColor(e), eventTitle(e), det, confirmBtn("Remove", () => guarded(() => del("events", e.id), "Event removed."))) });
+      }
+    });
+    for (const r of data.leave.filter(r => r.start <= b && r.end >= a)) {
+      const lt = leaveById[r.type] || LEAVE[5];
+      rows.push({ k: r.start + "3", n: itemRow(lt.c, `${staffName(r.staffId)}: ${lt.name} leave`, `${fmtRange(r.start, r.end)} · ${plural(r.days || 0, "day")}${r.note ? " · " + r.note : ""}`, confirmBtn("Cancel", () => guarded(() => del("leave", r.id), "Leave cancelled."))) });
+    }
+    rows.sort((x, y) => x.k.localeCompare(y.k));
+    if (!rows.length) L.append(el("li", { class: "empty", text: sel ? "Nothing is booked on these dates yet." : "Nothing is booked this month yet. Select dates on the calendar to add leave or an event." }));
+    else rows.forEach(r => L.append(r.n));
+  }
+
+  /* ---------- Reminders ---------- */
+  function dueReminders() {
+    const t = todayIso(), end = addDays(t, 7);
+    const doneKeys = new Set(data.done.map(d => d.key));
+    const out = [];
+    for (const c of data.clients) for (const d of deadlines(c, t, end)) {
+      const key = `${c.id}_${d.kind}_${d.due}`;
+      if (!doneKeys.has(key)) out.push({ ...d, client: c, key });
+    }
+    return out.sort((a, b) => a.due.localeCompare(b.due));
+  }
+  function renderReminders() {
+    const list = dueReminders(), t = todayIso();
+    for (const id of ["rems", "rems2"]) {
+      const box = $(id); box.textContent = "";
+      if (!list.length) { box.append(el("p", { class: "empty", text: data.clients.some(c => c.vat || c.prov) ? "No VAT or provisional tax submissions are due in the next 7 days." : "Tick VAT or provisional tax on a client in the client register to get reminders 7 days before each SARS due date." })); continue; }
+      for (const r of list) {
+        const days = Math.round((parse(r.due) - parse(t)) / 864e5);
+        box.append(el("div", { class: "rem" },
+          el("div", null, el("div", { class: "t", text: `${r.client.name}: ${r.label}` }), el("div", { class: "d", text: `Due ${fmtDay(r.due)} (${days === 0 ? "today" : "in " + plural(days, "day")}) · ${r.detail}` })),
+          el("button", { class: "link ok", type: "button", text: "Mark submitted", onclick: () => guarded(() => put("done", { key: r.key, clientId: r.client.id, kind: r.kind, due: r.due, at: new Date().toISOString() }), "Marked as submitted.") })));
+      }
+    }
+  }
+
+  /* ---------- Modal forms ---------- */
+  const modal = $("modal"), form = $("mForm");
+  let onSubmit = null, lastFocus = null;
+  function openModal(title, html, setup, submit) {
+    lastFocus = document.activeElement;
+    $("mTitle").textContent = title; form.innerHTML = html; onSubmit = submit;
+    modal.hidden = false; setup && setup();
+    const first = form.querySelector("input, select, textarea"); if (first) first.focus();
+  }
+  function closeModal() { modal.hidden = true; form.innerHTML = ""; if (lastFocus) lastFocus.focus(); }
+  $("mClose").addEventListener("click", closeModal);
+  modal.addEventListener("click", e => { if (e.target === modal || e.target.closest("[data-close]")) closeModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = form.querySelector("[type=submit]"); if (btn) btn.disabled = true;
+    const ok = await onSubmit();
+    if (ok) closeModal(); else if (btn) btn.disabled = false;
+  });
+  const v = id => (form.querySelector("#" + id)?.value || "").trim();
+  const actions = label => `<div class="factions"><button type="submit" class="btn btn-primary">${label}</button><button type="button" class="btn" data-close>Cancel</button></div>`;
+  function fillStaffSelect(selEl, value) {
+    selEl.append(el("option", { value: "", text: "Choose a staff member", disabled: true, selected: !value }));
+    for (const s of sortedStaff()) selEl.append(el("option", { value: s.id, text: `${s.first} ${s.last}`, selected: s.id === value }));
+  }
+  function needStaff() {
+    if (data.staff.length) return false;
+    openModal("Add staff first", `<p class="empty">Leave and flexible hours belong to a staff member. Add your team in the staff register first.</p><div class="factions"><button type="button" class="btn btn-primary" id="goStaff">Open the staff register</button><button type="button" class="btn" data-close>Cancel</button></div>`,
+      () => form.querySelector("#goStaff").addEventListener("click", () => { closeModal(); setTab("staff"); }), async () => true);
+    return true;
+  }
+  const fail = msg => { toast(msg); return false; };
+
+  function openLeave(a, b) {
+    if (needStaff()) return;
+    openModal("Book leave", `
+      <div class="sum" id="fSum"></div>
+      <label class="fl">Staff member<select id="fStaff" required></select></label>
+      <label class="fl">Leave type<select id="fType" required><option value="" selected disabled>Choose a leave type</option></select></label>
+      <div class="two"><label class="fl">First day<input type="date" id="fFrom" required></label><label class="fl">Last day<input type="date" id="fTo" required></label></div>
+      <label class="fl">Note (optional)<input type="text" id="fNote" maxlength="140" placeholder="For example: family holiday"></label>
+      ${actions("Book leave")}`, () => {
+      fillStaffSelect(form.querySelector("#fStaff"));
+      for (const t of LEAVE) form.querySelector("#fType").append(el("option", { value: t.id, text: t.name }));
+      form.querySelector("#fFrom").value = a; form.querySelector("#fTo").value = b;
+      const upd = () => { const f = v("fFrom"), t = v("fTo"); $("fSum").textContent = f && t && f <= t ? `${plural(workdays(f, t), "working day")} of leave. Weekends and public holidays are not counted.` : "Choose a first and last day."; };
+      form.addEventListener("input", upd); upd();
+    }, async () => {
+      const staffId = v("fStaff"), type = v("fType"), start = v("fFrom"), end = v("fTo");
+      if (!staffId) return fail("Choose the staff member who is taking leave.");
+      if (!type) return fail("Choose a leave type.");
+      if (!start || !end || start > end) return fail("The last day must be on or after the first day.");
+      const days = workdays(start, end);
+      if (!days) return fail("These dates have no working days, so there is no leave to book.");
+      const clash = data.leave.find(r => r.staffId === staffId && r.start <= end && r.end >= start);
+      if (clash) return fail(`${staffName(staffId)} already has leave from ${fmtRange(clash.start, clash.end)}.`);
+      const ok = await guarded(() => put("leave", { staffId, type, start, end, days, note: v("fNote"), createdAt: new Date().toISOString() }), `Leave booked for ${staffName(staffId)}.`);
+      if (ok) clearSel(); return ok;
+    });
+  }
+
+  function openEvent(date) {
+    openModal("Add event", `
+      <fieldset><legend>Event type</legend><div class="checks">
+        <label class="ck"><input type="radio" name="kind" value="client" checked> Meeting with client</label>
+        <label class="ck"><input type="radio" name="kind" value="staff"> Staff function</label></div></fieldset>
+      <div id="kClient" class="taxbox">
+        <label class="fl">Client<select id="fClient"></select></label>
+        <label class="fl" id="newClientWrap">Client name<input type="text" id="fClientName" maxlength="100"></label>
+        <label class="fl">Client contact (person and phone or email)<input type="text" id="fContact" maxlength="140"></label>
+      </div>
+      <div id="kStaff" class="taxbox" hidden>
+        <label class="fl">What is the function?<input type="text" id="fTitle" maxlength="100" placeholder="For example: year-end lunch"></label>
+      </div>
+      <div class="two"><label class="fl">Date<input type="date" id="fDate" required></label><label class="fl">Location (optional)<input type="text" id="fLoc" maxlength="100"></label></div>
+      <div class="two"><label class="fl">Start time<input type="time" id="fTime"></label><label class="fl">End time (optional)<input type="time" id="fEnd"></label></div>
+      <fieldset><legend id="attLegend">Staff attending</legend><div class="checks" id="fAtt"></div></fieldset>
+      <label class="fl">Notes (optional)<textarea id="fNotes" maxlength="400"></textarea></label>
+      ${actions("Add event")}`, () => {
+      form.querySelector("#fDate").value = date;
+      const cs = form.querySelector("#fClient");
+      for (const c of data.clients.slice().sort((x, y) => x.name.localeCompare(y.name))) cs.append(el("option", { value: c.id, text: c.name }));
+      cs.append(el("option", { value: "__other", text: data.clients.length ? "Another client (type the name)" : "Type the client name" }));
+      const att = form.querySelector("#fAtt");
+      if (!data.staff.length) att.append(el("p", { class: "empty", text: "Add staff in the staff register to choose attendees." }));
+      else {
+        att.append(el("label", { class: "ck" }, el("input", { type: "checkbox", id: "fAll" }), el("strong", { text: "Everyone" })));
+        for (const s of sortedStaff()) att.append(el("label", { class: "ck" }, el("input", { type: "checkbox", name: "att", value: s.id }), `${s.first} ${s.last}`));
+        form.querySelector("#fAll").addEventListener("change", e => form.querySelectorAll("[name=att]").forEach(c => c.checked = e.target.checked));
+      }
+      const syncClient = () => {
+        const id = cs.value; form.querySelector("#newClientWrap").hidden = id !== "__other";
+        const c = byId("clients", id);
+        if (c) form.querySelector("#fContact").value = [c.contact, c.phone || c.email].filter(Boolean).join(", ");
+      };
+      cs.addEventListener("change", syncClient); syncClient();
+      form.querySelectorAll("[name=kind]").forEach(r => r.addEventListener("change", () => {
+        const k = form.querySelector("[name=kind]:checked").value;
+        form.querySelector("#kClient").hidden = k !== "client"; form.querySelector("#kStaff").hidden = k !== "staff";
+      }));
+    }, async () => {
+      const kind = form.querySelector("[name=kind]:checked").value;
+      const rec = { kind, date: v("fDate"), time: v("fTime"), endTime: v("fEnd"), location: v("fLoc"), notes: v("fNotes"),
+        attendees: [...form.querySelectorAll("[name=att]:checked")].map(c => c.value), createdAt: new Date().toISOString() };
+      if (!rec.date) return fail("Choose a date for the event.");
+      if (rec.endTime && rec.time && rec.endTime <= rec.time) return fail("The end time must be after the start time.");
+      if (kind === "client") {
+        const cid = v("fClient"), c = byId("clients", cid);
+        rec.clientId = c ? c.id : ""; rec.clientName = c ? c.name : v("fClientName"); rec.clientContact = v("fContact");
+        if (!rec.clientName) return fail("Enter the client's name.");
+        if (!rec.time) return fail("Enter the meeting time.");
+      } else {
+        rec.title = v("fTitle");
+        if (!rec.title) return fail("Enter what the function is.");
+      }
+      return guarded(() => put("events", rec), "Event added.");
+    });
+  }
+
+  function openFlex(shortDate, makeupDate) {
+    if (needStaff()) return;
+    openModal("Log flexible hours", `
+      <p class="small muted" style="margin:0">Record a day with fewer hours and the day the hours will be made up. This shows in the attendance history, not on the calendar.</p>
+      <label class="fl">Staff member<select id="fStaff" required></select></label>
+      <div class="two"><label class="fl">Day with fewer hours<input type="date" id="fShort" required></label><label class="fl">Hours short<input type="number" id="fShortH" min="0.5" max="12" step="0.5" value="2" inputmode="decimal"></label></div>
+      <div class="two"><label class="fl">Make-up day<input type="date" id="fMake" required></label><label class="fl">Hours to make up<input type="number" id="fMakeH" min="0.5" max="12" step="0.5" value="2" inputmode="decimal"></label></div>
+      <label class="fl">Reason (optional)<input type="text" id="fReason" maxlength="140" placeholder="For example: medical appointment"></label>
+      ${actions("Log hours")}`, () => {
+      fillStaffSelect(form.querySelector("#fStaff"));
+      form.querySelector("#fShort").value = shortDate; form.querySelector("#fMake").value = makeupDate || "";
+      form.querySelector("#fShortH").addEventListener("input", e => { form.querySelector("#fMakeH").value = e.target.value; });
+    }, async () => {
+      const rec = { staffId: v("fStaff"), shortDate: v("fShort"), shortHours: +v("fShortH"), makeupDate: v("fMake"), makeupHours: +v("fMakeH"), reason: v("fReason"), createdAt: new Date().toISOString() };
+      if (!rec.staffId) return fail("Choose the staff member.");
+      if (!rec.shortDate || !rec.makeupDate) return fail("Enter both the short day and the make-up day.");
+      if (rec.shortDate === rec.makeupDate) return fail("The make-up day must be a different day.");
+      if (!(rec.shortHours > 0) || !(rec.makeupHours > 0)) return fail("Enter the number of hours, for example 2 or 1.5.");
+      const ok = await guarded(() => put("flex", rec), `Flexible hours logged for ${staffName(rec.staffId)}.`);
+      if (ok) clearSel(); return ok;
+    });
+  }
+
+  /* ---------- Staff register ---------- */
+  const open = { staff: new Set(), clients: new Set() };
+  function service(startIso) {
+    if (!startIso) return "";
+    const s = parse(startIso), t = new Date();
+    if (s > t) return `Starts ${fmt(startIso)}`;
+    let m = (t.getFullYear() - s.getFullYear()) * 12 + t.getMonth() - s.getMonth(); if (t.getDate() < s.getDate()) m--;
+    const y = Math.floor(m / 12), r = m % 12;
+    if (!y && !r) return "Less than a month";
+    return [y ? plural(y, "year") : "", r ? plural(r, "month") : ""].filter(Boolean).join(", ");
+  }
+  const bdayText = b => { if (!b) return ""; const d = parse(b); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+  function regCard(kind, rec, head, sub, avatarText, bodyKids) {
+    const isOpen = open[kind].has(rec.id);
+    const body = el("div", { class: "rbody", hidden: !isOpen }, bodyKids);
+    const chev = el("span", { class: "chev", html: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>' });
+    const card = el("article", { class: "rcard" + (isOpen ? " open" : "") });
+    const btn = el("button", { class: "rhead", type: "button", "aria-expanded": isOpen ? "true" : "false" },
+      el("span", { class: "avatar", text: avatarText }), el("span", null, el("div", { class: "rname", text: head }), el("div", { class: "rsub", text: sub })), chev);
+    btn.addEventListener("click", () => { const o = !open[kind].has(rec.id); o ? open[kind].add(rec.id) : open[kind].delete(rec.id); body.hidden = !o; card.classList.toggle("open", o); btn.setAttribute("aria-expanded", o); });
+    card.append(btn, body); return card;
+  }
+  const dl = pairs => el("dl", { class: "dl" }, pairs.filter(p => p[1]).flatMap(([k, val]) => [el("dt", { text: k }), el("dd", { text: val })]));
+  function annualUsed(staffId, year) {
+    let n = 0;
+    for (const r of data.leave) if (r.staffId === staffId && r.type === "annual") eachDay(r.start, r.end, s => { if (s.startsWith(year) && isWorkday(s)) n++; });
+    return n;
+  }
+  function renderStaff() {
+    const box = $("staffCards"); box.textContent = "";
+    const q = $("staffSearch").value.trim().toLowerCase();
+    const list = sortedStaff().filter(s => !q || `${s.first} ${s.last} ${s.role || ""}`.toLowerCase().includes(q));
+    if (!data.staff.length) { box.append(el("div", { class: "panel card" }, el("h2", { text: "No staff members yet" }), el("p", { class: "empty", text: "Add each team member with their contact details, birthday and start date. Birthdays then appear on the calendar, and years of service are worked out for you." }))); return; }
+    if (!list.length) { box.append(el("p", { class: "empty", text: "No staff members match your search." })); return; }
+    const year = String(new Date().getFullYear());
+    for (const s of list) {
+      const used = annualUsed(s.id, year);
+      box.append(regCard("staff", s, `${s.first} ${s.last}`, [s.role, s.start ? service(s.start) + " of service" : ""].filter(Boolean).join(" · ") || "Staff member", initials(s), [
+        dl([["Name", s.first], ["Surname", s.last], ["Job title", s.role], ["Phone", s.phone], ["Email", s.email], ["Birthday", bdayText(s.birthday)],
+          ["Start date", s.start ? fmt(s.start) : ""], ["Years of service", service(s.start)], [`Annual leave ${year}`, `${plural(used, "day")} taken or booked, ${Math.max(0, ANNUAL_ENTITLEMENT - used)} of ${ANNUAL_ENTITLEMENT} left`]]),
+        el("div", { class: "rowbtns" },
+          el("button", { class: "btn", type: "button", text: "Edit", onclick: () => openStaff(s) }),
+          el("button", { class: "btn", type: "button", text: "View history", onclick: () => { hist.staff = s.id; setTab("history"); renderHistory(); } }),
+          confirmBtn("Remove", () => guarded(() => del("staff", s.id), "Staff member removed."), "btn btn-danger")),
+      ]));
+    }
+  }
+  $("staffSearch").addEventListener("input", renderStaff);
+  $("addStaff").addEventListener("click", () => openStaff(null));
+  function openStaff(s) {
+    openModal(s ? "Edit staff member" : "Add staff member", `
+      <div class="two"><label class="fl">Name<input type="text" id="fFirst" maxlength="60" required autocomplete="off"></label><label class="fl">Surname<input type="text" id="fLast" maxlength="60" required autocomplete="off"></label></div>
+      <label class="fl">Job title (optional)<input type="text" id="fRole" maxlength="80"></label>
+      <div class="two"><label class="fl">Phone<input type="tel" id="fPhone" maxlength="30"></label><label class="fl">Email<input type="email" id="fEmail" maxlength="100"></label></div>
+      <div class="two"><label class="fl">Birthday<input type="date" id="fBday"></label><label class="fl">Start date<input type="date" id="fStart"></label></div>
+      ${actions(s ? "Save changes" : "Add staff member")}`, () => {
+      if (!s) return;
+      for (const [id, k] of [["fFirst", "first"], ["fLast", "last"], ["fRole", "role"], ["fPhone", "phone"], ["fEmail", "email"], ["fBday", "birthday"], ["fStart", "start"]]) form.querySelector("#" + id).value = s[k] || "";
+    }, async () => {
+      const rec = { first: v("fFirst"), last: v("fLast"), role: v("fRole"), phone: v("fPhone"), email: v("fEmail"), birthday: v("fBday"), start: v("fStart") };
+      if (!rec.first || !rec.last) return fail("Enter the name and surname.");
+      return guarded(() => put("staff", rec, s && s.id), s ? "Changes saved." : `${rec.first} added to the staff register.`);
+    });
+  }
+
+  /* ---------- Client register ---------- */
+  function renderClients() {
+    const box = $("clientCards"); box.textContent = "";
+    const q = $("clientSearch").value.trim().toLowerCase();
+    const list = data.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(c => !q || `${c.name} ${c.contact || ""}`.toLowerCase().includes(q));
+    if (!data.clients.length) { box.append(el("div", { class: "panel card" }, el("h2", { text: "No clients yet" }), el("p", { class: "empty", text: "Add a client with their contact details and the services you provide. Tick VAT or provisional tax to get a reminder 7 days before each SARS due date." }))); return; }
+    if (!list.length) { box.append(el("p", { class: "empty", text: "No clients match your search." })); return; }
+    const t = todayIso();
+    for (const c of list) {
+      const next = deadlines(c, t, addDays(t, 120)).slice(0, 3);
+      const tags = el("div", { class: "tags" }, (c.services || []).map(s => el("span", { class: "tag", text: s })), c.otherService ? el("span", { class: "tag", text: c.otherService }) : null,
+        c.vat ? el("span", { class: "tag tax", text: `VAT (category ${c.vatCat || "C"})` }) : null, c.prov ? el("span", { class: "tag tax", text: "Provisional tax" }) : null);
+      box.append(regCard("clients", c, c.name, [c.contact, c.phone].filter(Boolean).join(" · ") || "Client", c.name.split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase(), [
+        dl([["Contact person", c.contact], ["Phone", c.phone], ["Email", c.email], ["Address", c.address], ["Tax number", c.taxNo], ["VAT number", c.vatNo],
+          ["Financial year-end", (c.prov || (c.vat && c.vatCat === "E")) ? MONTHS[(+c.yearEnd || 2) - 1] : ""], ["VAT submission", c.vat ? (c.vatFiling === "manual" ? "Manual (by the 25th)" : "eFiling (last business day)") : ""]]),
+        tags,
+        next.length ? el("div", null, el("div", { class: "eyebrow", text: "Next SARS due dates" }), el("ul", { class: "list" }, next.map(d => itemRow("--warn-ink", d.label, `${fmtDay(d.due)} ${d.due.slice(0, 4)} · ${d.detail}`)))) : null,
+        el("div", { class: "rowbtns" },
+          el("button", { class: "btn", type: "button", text: "Edit", onclick: () => openClient(c) }),
+          el("button", { class: "btn", type: "button", text: "Add meeting", onclick: () => { setTab("calendar"); openEvent(todayIso()); const s = form.querySelector("#fClient"); if (s) { s.value = c.id; s.dispatchEvent(new Event("change")); } } }),
+          confirmBtn("Remove", () => guarded(() => del("clients", c.id), "Client removed."), "btn btn-danger")),
+      ]));
+    }
+  }
+  $("clientSearch").addEventListener("input", renderClients);
+  $("addClient").addEventListener("click", () => openClient(null));
+  function openClient(c) {
+    openModal(c ? "Edit client" : "Add client", `
+      <label class="fl">Client name<input type="text" id="fName" maxlength="100" required autocomplete="off"></label>
+      <div class="two"><label class="fl">Contact person<input type="text" id="fContact" maxlength="80"></label><label class="fl">Phone<input type="tel" id="fPhone" maxlength="30"></label></div>
+      <div class="two"><label class="fl">Email<input type="email" id="fEmail" maxlength="100"></label><label class="fl">Tax reference number (optional)<input type="text" id="fTaxNo" maxlength="20"></label></div>
+      <label class="fl">Address (optional)<input type="text" id="fAddr" maxlength="160"></label>
+      <fieldset><legend>Services provided</legend><div class="checks" id="fSvc"></div>
+        <label class="fl" style="margin-top:8px">Other service (optional)<input type="text" id="fOther" maxlength="80"></label></fieldset>
+      <fieldset><legend>SARS submissions to remind you about</legend><div class="taxbox">
+        <label class="ck"><input type="checkbox" id="fProv"> Provisional tax (IRP6)</label>
+        <label class="ck"><input type="checkbox" id="fVat"> VAT (VAT201)</label>
+        <div class="sub" id="vatOpts" hidden>
+          <label class="fl">VAT category<select id="fVatCat"></select></label>
+          <label class="fl">How the return is submitted<select id="fFiling"><option value="efiling">eFiling: due on the last business day of the month after the period</option><option value="manual">Manual: due on the 25th of the month after the period</option></select></label>
+          <label class="fl">VAT number (optional)<input type="text" id="fVatNo" maxlength="12"></label>
+        </div>
+        <label class="fl" id="yeWrap" hidden>Financial year-end month<select id="fYe"></select></label>
+      </div></fieldset>
+      ${actions(c ? "Save changes" : "Add client")}`, () => {
+      const svc = form.querySelector("#fSvc");
+      for (const s of SERVICES) svc.append(el("label", { class: "ck" }, el("input", { type: "checkbox", name: "svc", value: s, checked: !!(c && (c.services || []).includes(s)) }), s));
+      const cat = form.querySelector("#fVatCat"); for (const [k, x] of Object.entries(VAT_CATS)) cat.append(el("option", { value: k, text: x.name }));
+      cat.value = "C";
+      const ye = form.querySelector("#fYe"); MONTHS.forEach((m, i) => ye.append(el("option", { value: i + 1, text: m }))); ye.value = 2;
+      if (c) {
+        for (const [id, k] of [["fName", "name"], ["fContact", "contact"], ["fPhone", "phone"], ["fEmail", "email"], ["fTaxNo", "taxNo"], ["fAddr", "address"], ["fOther", "otherService"], ["fVatNo", "vatNo"]]) form.querySelector("#" + id).value = c[k] || "";
+        form.querySelector("#fProv").checked = !!c.prov; form.querySelector("#fVat").checked = !!c.vat;
+        cat.value = c.vatCat || "C"; form.querySelector("#fFiling").value = c.vatFiling || "efiling"; ye.value = c.yearEnd || 2;
+      }
+      const sync = () => {
+        const vat = form.querySelector("#fVat").checked, prov = form.querySelector("#fProv").checked;
+        form.querySelector("#vatOpts").hidden = !vat; form.querySelector("#yeWrap").hidden = !(prov || (vat && cat.value === "E"));
+      };
+      form.addEventListener("change", sync); sync();
+    }, async () => {
+      const rec = { name: v("fName"), contact: v("fContact"), phone: v("fPhone"), email: v("fEmail"), taxNo: v("fTaxNo"), address: v("fAddr"),
+        services: [...form.querySelectorAll("[name=svc]:checked")].map(x => x.value), otherService: v("fOther"),
+        prov: form.querySelector("#fProv").checked, vat: form.querySelector("#fVat").checked, vatCat: v("fVatCat"), vatFiling: v("fFiling"), vatNo: v("fVatNo"), yearEnd: +v("fYe") || 2 };
+      if (!rec.name) return fail("Enter the client's name.");
+      return guarded(() => put("clients", rec, c && c.id), c ? "Changes saved." : `${rec.name} added to the client register.`);
+    });
+  }
+
+  /* ---------- History ---------- */
+  const hist = { staff: "all", period: "month", anchor: todayIso() };
+  function periodRange() {
+    const a = parse(hist.anchor);
+    if (hist.period === "week") { const from = addDays(hist.anchor, -((a.getDay() + 6) % 7)); const to = addDays(from, 6); return { from, to, label: `Week of ${fmt(from)}` }; }
+    if (hist.period === "month") { const y = a.getFullYear(), m = a.getMonth() + 1; return { from: ymd(y, m, 1), to: ymd(y, m, lastDay(y, m)), label: `${MONTHS[m - 1]} ${y}` }; }
+    const y = a.getFullYear(); return { from: ymd(y, 1, 1), to: ymd(y, 12, 31), label: String(y) };
+  }
+  function shift(n) {
+    const a = parse(hist.anchor);
+    if (hist.period === "week") a.setDate(a.getDate() + 7 * n);
+    else if (hist.period === "month") { a.setDate(1); a.setMonth(a.getMonth() + n); }
+    else a.setFullYear(a.getFullYear() + n);
+    hist.anchor = iso(a); renderHistory();
+  }
+  $("hPrev").addEventListener("click", () => shift(-1));
+  $("hNext").addEventListener("click", () => shift(1));
+  $("hNow").addEventListener("click", () => { hist.anchor = todayIso(); renderHistory(); });
+  $("hPeriod").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; hist.period = b.dataset.p; renderHistory(); });
+  $("hStaff").addEventListener("change", e => { hist.staff = e.target.value; renderHistory(); });
+
+  function stats(s, from, to) {
+    const t = todayIso();
+    const st = { workdays: 0, atWork: 0, leave: 0, byType: {}, short: 0, madeUp: 0, owed: 0, days: {} };
+    const leaveDay = {};
+    for (const r of data.leave) if (r.staffId === s.id && r.start <= to && r.end >= from) eachDay(r.start < from ? from : r.start, r.end > to ? to : r.end, d => { leaveDay[d] = r.type; });
+    const flexShort = {}, flexMake = {};
+    for (const f of data.flex) if (f.staffId === s.id) {
+      if (f.shortDate >= from && f.shortDate <= to) { flexShort[f.shortDate] = (flexShort[f.shortDate] || 0) + f.shortHours; st.short += f.shortHours; }
+      if (f.makeupDate >= from && f.makeupDate <= to && f.makeupDate <= t) { flexMake[f.makeupDate] = (flexMake[f.makeupDate] || 0) + f.makeupHours; st.madeUp += f.makeupHours; }
+      if (f.makeupDate > t) st.owed += f.makeupHours;
+    }
+    eachDay(from, to, d => {
+      let state;
+      if (s.start && d < s.start) state = "pre";
+      else if (!isWorkday(d)) state = holidayName(d) ? "hol" : "off";
+      else { st.workdays++; if (leaveDay[d]) { state = "leave"; st.leave++; st.byType[leaveDay[d]] = (st.byType[leaveDay[d]] || 0) + 1; } else { state = d > t ? "future" : "work"; if (d <= t) st.atWork++; } }
+      st.days[d] = { state, type: leaveDay[d], short: flexShort[d], make: flexMake[d] };
+    });
+    return st;
+  }
+  const tile = (val, label) => el("div", { class: "panel tile" }, el("div", { class: "v", text: val }), el("div", { class: "l", text: label }));
+
+  function renderHistory() {
+    const sEl = $("hStaff"); sEl.textContent = "";
+    sEl.append(el("option", { value: "all", text: "All staff" }));
+    for (const s of sortedStaff()) sEl.append(el("option", { value: s.id, text: `${s.first} ${s.last}` }));
+    if (hist.staff !== "all" && !byId("staff", hist.staff)) hist.staff = "all";
+    sEl.value = hist.staff;
+    $("hPeriod").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === hist.period));
+    const { from, to, label } = periodRange(); $("hLabel").textContent = label;
+    const B = $("hBody"); B.textContent = "";
+    if (!data.staff.length) { B.append(el("div", { class: "panel card" }, el("h2", { text: "No attendance to show yet" }), el("p", { class: "empty", text: "Add staff in the staff register. Their leave and flexible hours then appear here by week, month or year." }))); return; }
+
+    if (hist.staff === "all") {
+      const rows = sortedStaff().map(s => ({ s, st: stats(s, from, to) }));
+      const tbl = el("table", null, el("thead", null, el("tr", null, el("th", { text: "Staff member" }), el("th", { class: "n", text: "Working days" }), el("th", { class: "n", text: "Days at work to date" }), el("th", { class: "n", text: "Leave days" }), el("th", { class: "n", text: "Hours short" }), el("th", { class: "n", text: "Hours made up" }), el("th"))),
+        el("tbody", null, rows.map(({ s, st }) => el("tr", null, el("td", { text: `${s.first} ${s.last}` }), el("td", { class: "n", text: st.workdays }), el("td", { class: "n", text: st.atWork }), el("td", { class: "n", text: st.leave }), el("td", { class: "n", text: hrs(st.short) }), el("td", { class: "n", text: hrs(st.madeUp) }),
+          el("td", null, el("button", { class: "link ok", type: "button", text: "Details", onclick: () => { hist.staff = s.id; renderHistory(); } }))))));
+      B.append(el("section", { class: "panel card" }, el("div", { class: "eyebrow", text: `Team attendance · ${label}` }), el("div", { class: "tablewrap" }, tbl),
+        el("p", { class: "small muted", style: { margin: "0" }, text: "Working days exclude weekends and South African public holidays. Days at work count working days up to today that were not leave." })));
+      return;
+    }
+
+    const s = byId("staff", hist.staff), st = stats(s, from, to);
+    const year = from.slice(0, 4), used = annualUsed(s.id, year);
+    B.append(el("div", { class: "tiles" },
+      tile(st.atWork, "Days at work to date"), tile(st.leave, "Leave days in this period"),
+      tile(`${hrs(st.short)} / ${hrs(st.madeUp)}`, "Hours short / made up"), tile(Math.max(0, ANNUAL_ENTITLEMENT - used), `Annual leave days left in ${year}`)));
+
+    const left = el("section", { class: "panel card" });
+    if (hist.period === "year") {
+      const tbl = el("table", null, el("thead", null, el("tr", null, el("th", { text: "Month" }), el("th", { class: "n", text: "At work" }), el("th", { class: "n", text: "Leave" }), el("th", { text: "Leave types" }), el("th", { class: "n", text: "Hours short" }))), el("tbody"));
+      for (let m = 1; m <= 12; m++) {
+        const y = +year, ms = stats(s, ymd(y, m, 1), ymd(y, m, lastDay(y, m)));
+        tbl.tBodies[0].append(el("tr", null, el("td", { text: MONTHS[m - 1] }), el("td", { class: "n", text: ms.atWork }), el("td", { class: "n", text: ms.leave }),
+          el("td", { text: Object.entries(ms.byType).map(([k, n]) => `${leaveById[k]?.name || k} ${n}`).join(", ") || "None" }), el("td", { class: "n", text: ms.short ? hrs(ms.short) : "None" })));
+      }
+      left.append(el("div", { class: "eyebrow", text: `${s.first} ${s.last} · ${year} by month` }), el("div", { class: "tablewrap" }, tbl));
+    } else {
+      const strip = el("div", { class: "strip" });
+      for (const d of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) strip.append(el("div", { class: "dow", text: d }));
+      const lead = (parse(from).getDay() + 6) % 7;
+      for (let i = 0; i < lead; i++) strip.append(el("div", { class: "hday pad" }));
+      for (const [d, info] of Object.entries(st.days)) {
+        const cls = { work: "work", future: "work future", off: "off", hol: "hol", leave: "leave", pre: "off" }[info.state];
+        const lt = info.type ? leaveById[info.type] : null;
+        const lines = [];
+        if (lt) lines.push(el("span", { text: lt.name }));
+        else if (info.state === "hol") lines.push(el("span", { text: "Holiday" }));
+        if (info.short) lines.push(el("span", { class: "fx", text: `−${hrs(info.short)}` }));
+        if (info.make) lines.push(el("span", { class: "fx", text: `+${hrs(info.make)}` }));
+        strip.append(el("div", { class: "hday " + cls, style: lt ? { "--c": `var(${lt.c})` } : null, title: `${fmt(d)}${lt ? ": " + lt.name + " leave" : ""}` }, el("b", { text: +d.slice(8) }), lines));
+      }
+      left.append(el("div", { class: "eyebrow", text: `${s.first} ${s.last} · ${label}` }), strip,
+        el("p", { class: "small muted", style: { margin: "0" }, text: "Blue days are working days. A dashed border means the day is still ahead. −2 h means 2 hours short; +2 h means 2 hours made up." }));
+    }
+
+    const log = el("ul", { class: "list" });
+    const entries = [];
+    for (const r of data.leave) if (r.staffId === s.id && r.start <= to && r.end >= from) {
+      const lt = leaveById[r.type] || LEAVE[5];
+      entries.push({ k: r.start, n: itemRow(lt.c, `${lt.name} leave`, `${fmtRange(r.start, r.end)} · ${plural(r.days || 0, "day")}${r.note ? " · " + r.note : ""}`, confirmBtn("Cancel", () => guarded(() => del("leave", r.id), "Leave cancelled."))) });
+    }
+    const t = todayIso();
+    for (const f of data.flex) if (f.staffId === s.id && ((f.shortDate >= from && f.shortDate <= to) || (f.makeupDate >= from && f.makeupDate <= to))) {
+      const status = f.makeupDate <= t ? "made up" : "still to make up";
+      entries.push({ k: f.shortDate, n: itemRow("--brand", `Flexible hours: ${hrs(f.shortHours)} short`, `Short on ${fmtDay(f.shortDate)} · ${hrs(f.makeupHours)} ${status} on ${fmtDay(f.makeupDate)}${f.reason ? " · " + f.reason : ""}`, confirmBtn("Remove", () => guarded(() => del("flex", f.id), "Entry removed."))) });
+    }
+    entries.sort((a, b) => b.k.localeCompare(a.k)).forEach(e => log.append(e.n));
+    if (!entries.length) log.append(el("li", { class: "empty", text: "No leave or flexible hours in this period." }));
+    const right = el("section", { class: "panel card" }, el("div", { class: "eyebrow", text: "Leave and flexible hours" }), log,
+      st.owed ? el("div", { class: "sum", text: `${hrs(st.owed)} still to be made up on future dates.` }) : null,
+      el("div", { class: "rowbtns" }, el("button", { class: "btn", type: "button", text: "All staff", onclick: () => { hist.staff = "all"; renderHistory(); } })));
+    B.append(el("div", { class: "hgrid" }, left, right));
+  }
+
+  /* ---------- Render all + connect ---------- */
+  function renderAll() { renderCalendar(); renderReminders(); renderStaff(); renderClients(); renderHistory(); }
+  let raf = 0;
+  const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(renderAll); };
+  renderAll();
+  $("status").textContent = "Connecting to the shared planner…";
+
+  function useLocal(msg) {
+    local = true;
+    try { const saved = JSON.parse(localStorage.getItem("tz-planner") || "{}"); for (const c of COLS) data[c] = Array.isArray(saved[c]) ? saved[c] : []; } catch {}
+    $("status").textContent = msg; renderAll();
+  }
+  (async () => {
+    const claude = window.claude;
+    if (!claude || !claude.use) { useLocal("Entries are saved in this browser on this device."); return; }
+    db = await claude.use("db");
+    if (!db) { useLocal("Sign in to Claude to save to the shared planner. Until then, entries are kept on this device only."); return; }
+    let pending = new Set(COLS);
+    const timer = setTimeout(() => { if (pending.size) $("status").textContent = "The shared planner cannot be reached yet. What you see may be out of date."; }, 10000);
+    for (const c of COLS) db.collection(c).onSnapshot(snap => {
+      data[c] = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+      if (!snap.metadata.fromCache) { pending.delete(c); if (!pending.size) { clearTimeout(timer); $("status").textContent = "Shared planner. Changes appear on every device straight away."; } }
+      schedule();
+    }, () => { clearTimeout(timer); $("status").textContent = "The shared planner is unavailable right now. Reload the page later to try again."; });
+  })();
+})();
+</script>
+
+</body>
+</html>
